@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las versiones siguen
 [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.9.1] - 2026-12-26
+
+### Corregido
+- El editor muestra las capturas en su resolución completa. Antes las reducía a unos 540 px de ancho y en tablets se
+  veían pixeladas. La imagen guardada no cambia.
+- El tilde abre el editor aunque haya quedado abierto, sin guardar, el de una sesión anterior. Antes ese editor se
+  cerraba y no se veía ninguno.
+
 ## [1.9.0] - 2026-10-21
 
 Primera versión pública.
@@ -22,4 +30,5 @@ Primera versión pública.
 - Sin permisos, sin Internet, sin publicidad y sin telemetría. El servicio de accesibilidad no lee el contenido de la
   pantalla.
 
+[1.9.1]: ../../releases/tag/v1.9.1
 [1.9.0]: ../../releases/tag/v1.9.0

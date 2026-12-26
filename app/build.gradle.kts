@@ -17,8 +17,8 @@ android {
         applicationId = "com.prieto.capturalarga"
         minSdk = 33
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.9.0"
+        versionCode = 12
+        versionName = "1.9.1"
     }
 
     signingConfigs {

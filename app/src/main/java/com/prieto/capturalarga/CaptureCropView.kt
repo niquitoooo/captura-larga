@@ -22,9 +22,8 @@ import kotlin.math.roundToInt
 class CaptureCropView(context: Context) : View(context) {
     private enum class Handle { TOP, BOTTOM }
 
-    /** The whole capture, reduced: one pixel of it for every [step] of the capture. */
+    /** The whole capture. */
     private var bitmap: Bitmap? = null
-    private var step = 1
     private var frameWidth = 1
     private var crop = Crop(0, 1)
 
@@ -56,9 +55,8 @@ class CaptureCropView(context: Context) : View(context) {
     private val tabPath = Path()
     private val tabRect = RectF()
 
-    fun setCapture(bitmap: Bitmap, step: Int, frameWidth: Int) {
+    fun setCapture(bitmap: Bitmap, frameWidth: Int) {
         this.bitmap = bitmap
-        this.step = step
         this.frameWidth = frameWidth
         requestLayout()
     }

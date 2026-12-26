@@ -47,7 +47,6 @@ class PreviewActivity : Activity() {
     private lateinit var files: List<File>
     private var frameWidth = 0
     private var frameHeight = 0
-    private var previewStep = 1
     private var edit: StitchEdit? = null
     private var busy = false
 
@@ -118,8 +117,9 @@ class PreviewActivity : Activity() {
         recreate()
     }
 
-    override fun onStart() {
-        super.onStart()
+    override fun onResume() {
+        super.onResume()
+        // Not in onStart: that runs before onNewIntent, and would close the screen just asked to show the new session.
         finishIfSessionReplaced()
     }
 
@@ -161,7 +161,7 @@ class PreviewActivity : Activity() {
 
     // --- Loading and showing the captures ---
 
-    /** A reduced copy of every capture, whole. Sets the size all of them must share. Worker thread. */
+    /** Every capture, whole and at full size. Sets the size all of them must share. Worker thread. */
     private fun loadPreviews(): List<Bitmap> {
         val bitmaps = ArrayList<Bitmap>()
         try {
@@ -170,11 +170,10 @@ class PreviewActivity : Activity() {
                     if (index == 0) {
                         frameWidth = reader.width
                         frameHeight = reader.height
-                        previewStep = maxOf(1, (frameWidth + PREVIEW_MAX_WIDTH - 1) / PREVIEW_MAX_WIDTH)
                     } else if (reader.width != frameWidth || reader.height != frameHeight) {
                         throw IOException("capture $index has another size")
                     }
-                    bitmaps += reduced(reader)
+                    bitmaps += toBitmap(reader)
                 }
             }
         } catch (e: Throwable) {
@@ -184,17 +183,20 @@ class PreviewActivity : Activity() {
         return bitmaps
     }
 
-    private fun reduced(reader: FrameReader): Bitmap {
-        val step = previewStep
-        val width = maxOf(1, reader.width / step)
-        val height = maxOf(1, reader.height / step)
-        val pixels = IntArray(width * height)
-        val row = IntArray(reader.width)
-        for (j in 0 until height) {
-            reader.readRow(j * step, row)
-            for (i in 0 until width) pixels[j * width + i] = row[i * step]
+    /** RGB_565 keeps 20 captures of a 1600x2560 tablet at about 160 MB, half of ARGB_8888. */
+    private fun toBitmap(reader: FrameReader): Bitmap {
+        val bitmap = Bitmap.createBitmap(reader.width, reader.height, Bitmap.Config.RGB_565)
+        try {
+            val row = IntArray(reader.width)
+            for (y in 0 until reader.height) {
+                reader.readRow(y, row)
+                bitmap.setPixels(row, 0, reader.width, 0, y, reader.width, 1)
+            }
+        } catch (e: Throwable) {
+            bitmap.recycle()
+            throw e
         }
-        return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.RGB_565)
+        return bitmap
     }
 
     private fun showCaptures(bitmaps: List<Bitmap>, savedTops: IntArray?, savedBottoms: IntArray?) {
@@ -216,7 +218,7 @@ class PreviewActivity : Activity() {
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 )
-                setCapture(previews[i], previewStep, frameWidth)
+                setCapture(previews[i], frameWidth)
             }
             captureViews += capture
             list.addView(capture)
@@ -445,7 +447,6 @@ class PreviewActivity : Activity() {
 
     private companion object {
         const val TAG = "CapturaLarga"
-        const val PREVIEW_MAX_WIDTH = 540
         const val KEY_TOPS = "tops"
         const val KEY_BOTTOMS = "bottoms"
 
